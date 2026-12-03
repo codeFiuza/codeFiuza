@@ -1,0 +1,115 @@
+name: Update profile graphics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * *'
+  push:
+    paths:
+      - '.github/workflows/profile-stats.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-graphics
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render SVGs from GitHub data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          from pathlib import Path
+          from datetime import date, timedelta, datetime, timezone
+          from html import escape
+
+          query = '''query($login:String!) {
+            user(login:$login) {
+              repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
+              contributionsCollection {
+                totalCommitContributions
+                totalIssueContributions
+                totalPullRequestContributions
+                contributionCalendar {
+                  totalContributions
+                  weeks { contributionDays { date contributionCount } }
+                }
+              }
+            }
+          }'''
+          req = urllib.request.Request('https://api.github.com/graphql',
+              data=json.dumps({'query':query,'variables':{'login':'codeFiuza'}}).encode(),
+              headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],
+                       'Content-Type':'application/json','User-Agent':'codeFiuza-profile'}, method='POST')
+          with urllib.request.urlopen(req,timeout=30) as res:
+              data=json.load(res)
+          if data.get('errors') or not data.get('data',{}).get('user'):
+              raise RuntimeError(str(data.get('errors','User not found')))
+          user=data['data']['user']
+          c=user['contributionsCollection']
+          cal=c['contributionCalendar']
+          out=Path('assets'); out.mkdir(exist_ok=True)
+          orange='#F47725'; fg='#C9D1D9'; muted='#8B949E'; bg='#0D1117'
+          def txt(x,y,value,size=13,color=fg,weight='400',anchor='start'):
+              return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}" font-family="Segoe UI, Ubuntu, Arial, sans-serif">{escape(str(value))}</text>'
+          def svg(w,h,body):
+              return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" rx="8" fill="{bg}"/>{body}</svg>\n'
+          def num(n): return f'{n:,}'
+          body=txt(24,26,'GitHub stats',18,orange,'700')+txt(24,46,'Last 12 months · visible contributions',10,muted)
+          rows=[('Contributions',cal['totalContributions']),('Commits',c['totalCommitContributions']),('Pull requests',c['totalPullRequestContributions']),('Issues',c['totalIssueContributions']),('Public repositories',user['repositories']['totalCount'])]
+          for i,(label,value) in enumerate(rows):
+              y=67+i*21
+              body+=f'<circle cx="29" cy="{y-4}" r="3" fill="{orange}"/>'+txt(40,y,label,12)+txt(326,y,num(value),12,fg,'600','end')
+          stats=svg(350,163,body)
+
+          # Thirty most recent calendar dates, using the actual GitHub contribution data.
+          all_days=sorted((d for w in cal['weeks'] for d in w['contributionDays']),key=lambda d:d['date'])
+          today=datetime.now(timezone.utc).date()
+          end=min(today,date.fromisoformat(all_days[-1]['date']))
+          lookup={d['date']:d['contributionCount'] for d in all_days}
+          dates=[end-timedelta(days=i) for i in reversed(range(30))]
+          counts=[lookup.get(d.isoformat(),0) for d in dates]
+          w,h=840,230; left,right,top,bottom=52,815,53,184
+          unit=max(1,(max(counts)+3)//4); ceiling=unit*4
+          coords=[(left+(right-left)*i/29,bottom-(bottom-top)*n/ceiling) for i,n in enumerate(counts)]
+          points=' '.join(f'{x:.2f},{y:.2f}' for x,y in coords)
+          body=txt(24,29,'Contribution activity',18,orange,'700')+txt(815,29,f'{sum(counts)} contributions · last 30 days',12,muted,'400','end')
+          for i in range(5):
+              y=bottom-(bottom-top)*i/4
+              body+=f'<line x1="{left}" y1="{y}" x2="{right}" y2="{y}" stroke="#30363D" stroke-dasharray="3 4"/>'+txt(left-10,y+4,unit*i,11,muted,'400','end')
+          body+=f'<polygon points="{left},{bottom} {points} {right},{bottom}" fill="{orange}" opacity="0.13"/><polyline points="{points}" fill="none" stroke="{orange}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+          for i,(x,y) in enumerate(coords):
+              body+=f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.8" fill="#FDBA74"><title>{dates[i].isoformat()}: {counts[i]} contributions</title></circle>'
+          for i in [0,6,12,18,24,29]:
+              body+=txt(coords[i][0],207,dates[i].strftime('%b %d'),10,muted,'400','middle')
+          activity=svg(w,h,body)
+          readme=Path('README.md'); original=readme.read_text(encoding='utf-8')
+          updated=original
+          for domain,target in [('github-readme-stats.vercel.app','assets/github-stats.svg'),('github-readme-activity-graph.vercel.app','assets/github-activity.svg')]:
+              updated=re.sub(r'(?<=src=")https://'+re.escape(domain)+r'[^"\s]*',target,updated)
+              if target not in updated:
+                  raise RuntimeError(f'Could not find expected image in README: {domain}')
+          # Only replace the README links after both SVG files have been generated successfully.
+          (out/'github-stats.svg').write_text(stats,encoding='utf-8')
+          (out/'github-activity.svg').write_text(activity,encoding='utf-8')
+          if updated!=original:
+              readme.write_text(updated,encoding='utf-8')
+          PY
+      - name: Save graphics to repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md assets/github-stats.svg assets/github-activity.svg
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: update profile graphics'
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
