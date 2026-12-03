@@ -26,7 +26,7 @@ Desenvolvo automações e ferramentas que conectam sistemas, simplificam process
 <br/>
 <br/>
 
-<img src="https://img.shields.io/badge/CorelDRAW-18181B?style=flat-square&labelColor=292524&color=F47725" alt="CorelDRAW" />
+<img src="https://img.shields.io/badge/CorelDRAW-Macros-46A247?style=flat-square&logo=coreldraw&logoColor=white&labelColor=292524" alt="CorelDRAW" />
 <img src="https://img.shields.io/badge/Cloudflare-Workers-F47725?style=flat-square&logo=cloudflare&logoColor=white&labelColor=292524" alt="Cloudflare Workers" />
 
 ### github stats
@@ -40,7 +40,8 @@ Desenvolvo automações e ferramentas que conectam sistemas, simplificam process
 
 ### where I build
 
-<a href="https://loja.uniartesuniformes.com.br"><img src="https://img.shields.io/badge/Uniartes-Uniformes-F47725?style=for-the-badge&labelColor=292524" alt="Uniartes Uniformes" /></a>
+<a href="https://dtf.uniartesuniformes.com.br"><img src="https://img.shields.io/badge/DTF-Uniartes-F47725?style=for-the-badge&labelColor=292524" alt="DTF Uniartes" /></a>
+<a href="https://loja.uniartesuniformes.com.br"><img src="https://img.shields.io/badge/Loja-Uniartes-F47725?style=for-the-badge&labelColor=292524" alt="Loja Uniartes" /></a>
 
 <sub>Technology meets graphic production.</sub>
 
