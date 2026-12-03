@@ -31,12 +31,12 @@ Desenvolvo automações e ferramentas que conectam sistemas, simplificam process
 
 ### github stats
 
-<img src="https://github-readme-stats.vercel.app/api?username=codeFiuza&custom_title=GitHub%20stats&show_icons=true&hide_border=true&bg_color=0d1117&title_color=f47725&icon_color=f47725&text_color=c9d1d9" height="160" alt="GitHub statistics" />
+<img src="assets/github-stats.svg" height="160" alt="GitHub statistics" />
 <img src="https://streak-stats.demolab.com?user=codeFiuza&hide_border=true&background=0d1117&ring=f47725&fire=f47725&currStreakLabel=f47725&sideLabels=c9d1d9&currStreakNum=ffffff&sideNums=ffffff&dates=8b949e" height="160" alt="GitHub contribution streak" />
 
 ### activity
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=codeFiuza&bg_color=0d1117&color=fdba74&line=f47725&point=ffffff&area=true&area_color=c2410c&hide_border=true&custom_title=Contribution%20activity" width="100%" alt="GitHub contribution activity graph" />
+<img src="assets/github-activity.svg" width="100%" alt="GitHub contribution activity graph" />
 
 ### where I build
 
