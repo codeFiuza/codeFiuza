@@ -21,7 +21,7 @@ Desenvolvo automações e ferramentas que conectam sistemas, simplificam process
 
 ### tools & technologies
 
-<img src="https://skillicons.dev/icons?i=js,ts,php,laravel,vue,cloudflare,html,css&perline=8&theme=dark" alt="JavaScript, TypeScript, PHP, Laravel, Vue, Cloudflare, HTML e CSS" />
+<img src="https://skillicons.dev/icons?i=js,ts,php,laravel,vue,cloudflare,html,css,nodejs,mysql,git,docker,bootstrap,react&perline=7&theme=dark"/>
 
 <br/>
 <br/>
